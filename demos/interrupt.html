@@ -50,7 +50,9 @@ const int SENSOR_PIN = 2;          // ปุ่มกดแทนสวิตช
 volatile byte count = 0;          // ตัวแปรที่ ISR แก้ไข ต้องเป็น volatile
 byte lastShown = 0;                // ค่าที่แสดงครั้งล่าสุด
 
-void countISR() {                  // ISR: สั้นที่สุด ไม่มี delay และไม่มี Serial
+// ISR (Interrupt Service Routine) ทำงานทันทีเมื่อขา 2 เปลี่ยนจาก HIGH เป็น LOW
+// ต้องสั้นที่สุด ไม่มี delay และไม่มี Serial
+void countISR() {
   count++;
 }
 
@@ -78,7 +80,9 @@ const int SENSOR_PIN = 2;          // ปุ่มกดแทนสวิตช
 volatile byte count = 0;          // ตัวแปรที่ ISR แก้ไข ต้องเป็น volatile
 byte lastShown = 0;                // ค่าที่แสดงครั้งล่าสุด
 
-void countISR() {                  // ISR: สั้นที่สุด ไม่มี delay และไม่มี Serial
+// ISR (Interrupt Service Routine) ทำงานทันทีเมื่อขา 2 เปลี่ยนจาก HIGH เป็น LOW
+// ต้องสั้นที่สุด ไม่มี delay และไม่มี Serial
+void countISR() {
   count++;
 }
 
