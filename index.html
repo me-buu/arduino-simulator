@@ -145,19 +145,21 @@ footer.site p { margin: 0 0 4px; }
   </section>
 
   <section class="chap" id="ch5">
-    <h2>บทที่ 5 เซนเซอร์</h2>
-    <p class="sub">เซนเซอร์อัลตราโซนิกและเซนเซอร์อุณหภูมิ</p>
+    <h2>บทที่ 5 เอาต์พุต PWM และเซนเซอร์ทางกายภาพ</h2>
+    <p class="sub">analogWrite() เซนเซอร์อัลตราโซนิก force sensor flex sensor และ tilt sensor</p>
     <div class="cards">
-      <a class="card" href="demos/ch5-examples.html"><code>// ตัวอย่างที่ 5.1 ถึง 5.3</code><div class="body"><b>ตัวอย่างในบทที่ 5</b><p>โค้ดตัวอย่างทุกตัวในเอกสาร พร้อมวงจรบนบอร์ดเสมือน คัดลอกไปวางใน Tinkercad ได้ทันที</p><span class="meta">3 ตัวอย่าง คัดลอกโค้ดได้</span></div></a>
-      <a class="card" href="demos/sensors.html"><code><span class="f">pulseIn</span>(ECHO_PIN, <span class="k">HIGH</span>, <span class="n">30000</span>)</code><div class="body"><b>อัลตราโซนิกและ TMP36</b><p>เวลาที่เสียงเดินทางไปกลับ กรณีไม่พบวัตถุ และความละเอียดของการวัดอุณหภูมิ</p><span class="meta">3 ภารกิจ</span></div></a>
+      <a class="card" href="demos/ch5-examples.html"><code>// ตัวอย่างที่ 5.1 ถึง 5.6</code><div class="body"><b>ตัวอย่างในบทที่ 5</b><p>โค้ดตัวอย่างทุกตัวในเอกสาร พร้อมวงจรบนบอร์ดเสมือน คัดลอกไปวางใน Tinkercad ได้ทันที</p><span class="meta">6 ตัวอย่าง คัดลอกโค้ดได้</span></div></a>
+      <a class="card" href="demos/pwm.html"><code><span class="f">analogWrite</span>(<span class="n">9</span>, <span class="n">128</span>);</code><div class="body"><b>analogWrite และ PWM</b><p>ค่า 0–255 ดิวตีไซเคิล ความสว่างของ LED และการลืมแปลงช่วงจาก analogRead()</p><span class="meta">2 ภารกิจ</span></div></a>
+      <a class="card" href="demos/sensors.html"><code><span class="f">pulseIn</span>(ECHO_PIN, <span class="k">HIGH</span>, <span class="n">30000</span>)</code><div class="body"><b>เซนเซอร์อัลตราโซนิก</b><p>เวลาที่เสียงเดินทางไปกลับ กรณีไม่พบวัตถุ และไฟเตือนระยะ 3 สีที่มีจุดผิด</p><span class="meta">2 ภารกิจ</span></div></a>
     </div>
   </section>
 
-  <section class="chap" id="ch8">
-    <h2>บทที่ 8 แอคชูเอเตอร์</h2>
-    <p class="sub">กำลังพัฒนา</p>
+  <section class="chap" id="ch6">
+    <h2>บทที่ 6 เซนเซอร์วัดสภาพแวดล้อม</h2>
+    <p class="sub">TMP36 เซนเซอร์แก๊ส เซนเซอร์ความชื้นในดิน และ PIR</p>
     <div class="cards">
-      <div class="card soon"><code><span class="f">analogWrite</span>(<span class="n">9</span>, <span class="n">128</span>);</code><div class="body"><b>analogWrite (PWM)</b><p>ค่า 0–255 รูปคลื่น ค่าเฉลี่ยแรงดัน และความสว่างของ LED</p><span class="meta">กำลังพัฒนา</span></div></div>
+      <a class="card" href="demos/ch6-examples.html"><code>// ตัวอย่างที่ 6.1 ถึง 6.4</code><div class="body"><b>ตัวอย่างในบทที่ 6</b><p>โค้ดตัวอย่างทุกตัวในเอกสาร พร้อมวงจรบนบอร์ดเสมือน คัดลอกไปวางใน Tinkercad ได้ทันที</p><span class="meta">4 ตัวอย่าง คัดลอกโค้ดได้</span></div></a>
+      <a class="card" href="demos/tmp36.html"><code><span class="k">float</span> t = readTempC();</code><div class="body"><b>เซนเซอร์อุณหภูมิ TMP36</b><p>อุณหภูมิที่คำนวณได้ที่ 25 °C และความละเอียดของการวัด</p><span class="meta">1 ภารกิจ</span></div></a>
     </div>
   </section>
 
