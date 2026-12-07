@@ -17,11 +17,53 @@
 ArduinoSim.mount({
   title: "ตัวอย่างในบทที่ 5",
   back: "../index.html",
-  lede: "โค้ดตัวอย่างทุกตัวของบทที่ 5 บนบอร์ดเสมือนที่มีเซนเซอร์อัลตราโซนิก (Trig ขา 6, Echo ขา 7) TMP36 ที่ขา A2 PIR ที่ขา 4 และ LED ที่ขา 8",
+  lede: "โค้ดตัวอย่างทุกตัวของบทที่ 5 แต่ละแท็บมีบอร์ดเสมือนตามวงจรของตัวอย่างนั้น LED อยู่ที่ขา 9 ซึ่งเป็นขา PWM potentiometer, force sensor และ flex sensor ที่ขา A0 เซนเซอร์อัลตราโซนิก Trig ขา 6 Echo ขา 7 และ tilt sensor ที่ขา 4",
   serial: true,
-  board: [{"type": "ultrasonic", "trig": 6, "echo": 7, "pin": 7, "label": "ระยะถึงวัตถุ (HC-SR04)", "init": 100}, {"type": "tmp36", "pin": "A2", "label": "อุณหภูมิ (TMP36)", "init": 25}, {"type": "slide", "pin": 4, "label": "PIR", "on": "ตรวจพบ", "off": "ไม่พบ"}, {"type": "led", "pin": 8, "color": "red", "label": "LED"}],
   missions: [
-    { tab: "5.1", title: "ตัวอย่างที่ 5.1 วัดระยะทางด้วยเซนเซอร์อัลตราโซนิก HC-SR04", speed: 8, realtime: 1, code: `// ตัวอย่างที่ 5.1 วัดระยะทางด้วยเซนเซอร์อัลตราโซนิก HC-SR04
+    { tab: "5.1", title: "ตัวอย่างที่ 5.1 ปรับความสว่างของ LED เป็นขั้น", speed: 8, realtime: 1, boardList: [{"type": "led", "pin": 9, "color": "yellow", "label": "LED"}], code: `// ตัวอย่างที่ 5.1 ปรับความสว่างของ LED ที่ขา 9 ด้วย analogWrite()
+const int LED_PIN = 9;                   // ขา PWM มีเครื่องหมาย ~ บนบอร์ด
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(LED_PIN, OUTPUT);
+}
+
+void loop() {
+  // เพิ่มค่าทีละ 51 ได้ 0, 51, 102, 153, 204, 255 คือ duty 0% ถึง 100% ทีละ 20%
+  for (int value = 0; value <= 255; value += 51) {
+    analogWrite(LED_PIN, value);
+    Serial.print("value = ");
+    Serial.print(value);
+    Serial.print(", duty = ");
+    Serial.print(value * 100.0 / 255.0);
+    Serial.println(" %");
+    delay(1000);
+  }
+}
+`,
+      text: "กด “รันต่อเนื่อง” ดูความสว่างของ LED ที่เพิ่มขึ้นทีละขั้นคู่กับดิวตีไซเคิลใน Serial Monitor กด “คัดลอกโค้ด” เพื่อนำไปวางใน Tinkercad หรือ Arduino IDE" },
+    { tab: "5.2", title: "ตัวอย่างที่ 5.2 หมุน potentiometer เพื่อปรับความสว่างของ LED", speed: 8, realtime: 1, boardList: [{"type": "pot", "pin": "A0", "label": "Potentiometer", "min": 0, "max": 100, "unit": "% ของช่วงหมุน", "init": 50}, {"type": "led", "pin": 9, "color": "yellow", "label": "LED"}], code: `// ตัวอย่างที่ 5.2 หมุน potentiometer เพื่อปรับความสว่างของ LED
+const int POT_PIN = A0;
+const int LED_PIN = 9;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(LED_PIN, OUTPUT);
+}
+
+void loop() {
+  int adc = analogRead(POT_PIN);                   // ได้ 0–1023
+  int brightness = map(adc, 0, 1023, 0, 255);      // แปลงเป็น 0–255
+  analogWrite(LED_PIN, brightness);
+  Serial.print("adc = ");
+  Serial.print(adc);
+  Serial.print(", brightness = ");
+  Serial.println(brightness);
+  delay(200);
+}
+`,
+      text: "กด “รันต่อเนื่อง” แล้วเลื่อน potentiometer ดูค่า adc ค่า brightness และความสว่างของ LED กด “คัดลอกโค้ด” เพื่อนำไปวางใน Tinkercad หรือ Arduino IDE" },
+    { tab: "5.3", title: "ตัวอย่างที่ 5.3 วัดระยะทางด้วยเซนเซอร์อัลตราโซนิก HC-SR04", speed: 8, realtime: 1, boardList: [{"type": "ultrasonic", "trig": 6, "echo": 7, "pin": 7, "label": "ระยะถึงวัตถุ (HC-SR04)", "init": 100}], code: `// ตัวอย่างที่ 5.3 วัดระยะทางด้วยเซนเซอร์อัลตราโซนิก HC-SR04
 const int TRIG_PIN = 6;
 const int ECHO_PIN = 7;
 
@@ -56,53 +98,52 @@ void loop() {
 }
 `,
       text: "กด “รันต่อเนื่อง” แล้วเลื่อนระยะของวัตถุ ลองเลื่อนเกิน 400 cm ด้วย กด “คัดลอกโค้ด” เพื่อนำไปวางใน Tinkercad หรือ Arduino IDE" },
-    { tab: "5.2", title: "ตัวอย่างที่ 5.2 วัดอุณหภูมิด้วย TMP36 ที่ขา A2", speed: 8, realtime: 1, code: `// ตัวอย่างที่ 5.2 วัดอุณหภูมิด้วย TMP36 ที่ขา A2
-const int TMP_PIN = A2;
-
-// อ่านแรงดันจาก TMP36 แล้วแปลงเป็นองศาเซลเซียส
-float readTempC() {
-  int adc = analogRead(TMP_PIN);
-  float volt = adc * 5.0 / 1023.0;       // สมการ (4.2)
-  return (volt - 0.5) * 100.0;           // 0.5 V ที่ 0 °C และเพิ่ม 10 mV ต่อ 1 °C
-}
+    { tab: "5.4", title: "ตัวอย่างที่ 5.4 อ่านค่าแรงกดจาก force sensor ที่ขา A0", speed: 8, realtime: 1, boardList: [{"type": "pot", "pin": "A0", "label": "แรงกด (force sensor)", "min": 0.1, "max": 10, "step": 0.1, "unit": "N", "init": 0.1, "curve": [[0.1, 134], [2.99, 800], [10, 914]]}], code: `// ตัวอย่างที่ 5.4 อ่านค่าแรงกดจาก force sensor ที่ขา A0
+const int FSR_PIN = A0;
 
 void setup() {
   Serial.begin(9600);
 }
 
 void loop() {
-  Serial.print("T = ");
-  Serial.print(readTempC());
-  Serial.println(" C");
-  delay(1000);
+  int force = analogRead(FSR_PIN);       // ไม่กดได้ค่าใกล้ 0 กดแรงได้ค่ามาก
+  Serial.print("Force = ");
+  Serial.println(force);
+  delay(500);
 }
 `,
-      text: "กด “รันต่อเนื่อง” แล้วเลื่อนอุณหภูมิ ดูค่าที่คำนวณได้ใน Serial Monitor กด “คัดลอกโค้ด” เพื่อนำไปวางใน Tinkercad หรือ Arduino IDE" },
-    { tab: "5.3", title: "ตัวอย่างที่ 5.3 ตรวจจับการเคลื่อนไหวด้วย PIR", speed: 8, code: `// ตัวอย่างที่ 5.3 ตรวจจับการเคลื่อนไหวด้วย PIR
-const int PIR_PIN = 4;
-const int LED_PIN = 8;
-int lastState = LOW;                     // สถานะของ PIR รอบก่อน
-unsigned int events = 0;                 // จำนวนครั้งที่ตรวจพบ
+      text: "กด “รันต่อเนื่อง” แล้วเลื่อนแถบแรงกด ปรับได้ 0.1 ถึง 10 N ค่าที่อ่านได้ตามที่วัดจาก Tinkercad คือ 134 ที่ 0.1 N, 800 ที่ 2.99 N และ 914 ที่ 10 N ค่าเพิ่มเร็วในช่วงแรงน้อยแล้วเพิ่มช้าลง กด “คัดลอกโค้ด” เพื่อนำไปวางใน Tinkercad หรือ Arduino IDE" },
+    { tab: "5.5", title: "ตัวอย่างที่ 5.5 อ่านค่าการงอจาก flex sensor ที่ขา A0", speed: 8, realtime: 1, boardList: [{"type": "pot", "pin": "A0", "label": "การงอ (flex sensor)", "min": 0, "max": 180, "unit": "°", "init": 0, "curve": [[0, 624], [90, 411], [180, 229]]}], code: `// ตัวอย่างที่ 5.5 อ่านค่าการงอจาก flex sensor ที่ขา A0
+const int FLEX_PIN = A0;
 
 void setup() {
   Serial.begin(9600);
-  pinMode(PIR_PIN, INPUT);
-  pinMode(LED_PIN, OUTPUT);
 }
 
 void loop() {
-  int state = digitalRead(PIR_PIN);
-  digitalWrite(LED_PIN, state);          // LED ติดตลอดเวลาที่ PIR เป็น HIGH
-
-  if (lastState == LOW && state == HIGH) {   // เพิ่งตรวจพบ (ขอบขาขึ้น)
-    events++;
-    Serial.print("Motion detected #");
-    Serial.println(events);
-  }
-  lastState = state;
+  int flex = analogRead(FLEX_PIN);       // งอมากได้ค่าน้อยลง (flex sensor อยู่ฝั่ง 5V)
+  Serial.print("Flex = ");
+  Serial.println(flex);
+  delay(500);
 }
 `,
-      text: "สวิตช์ PIR แทนสัญญาณจากเซนเซอร์ PIR กด “รันต่อเนื่อง” แล้วเลื่อนสวิตช์เป็นตรวจพบและกลับเป็นไม่พบหลายครั้ง ข้อความถูกพิมพ์ครั้งเดียวต่อการตรวจพบหนึ่งครั้ง กด “คัดลอกโค้ด” เพื่อนำไปวางใน Tinkercad หรือ Arduino IDE" },
+      text: "กด “รันต่อเนื่อง” แล้วเลื่อนการงอจาก 0° ถึง 180° ค่าที่อ่านได้ลดลงตามที่วัดจาก Tinkercad (ตัวต้านทาน 47 kΩ) คือ 624 ที่ 0°, 411 ที่ 90° และ 229 ที่ 180° กด “คัดลอกโค้ด” เพื่อนำไปวางใน Tinkercad หรือ Arduino IDE" },
+    { tab: "5.6", title: "ตัวอย่างที่ 5.6 อ่านสถานะของ tilt sensor ที่ขา 4", speed: 8, realtime: 1, boardList: [{"type": "slide", "pin": 4, "label": "Tilt sensor", "on": "ตั้งตรง", "off": "เอียง", "init": 1}], code: `// ตัวอย่างที่ 5.6 อ่านสถานะของ tilt sensor ที่ขา 4
+const int TILT_PIN = 4;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(TILT_PIN, INPUT_PULLUP);       // ใช้ตัวต้านทานพูลอัปภายใน
+}
+
+void loop() {
+  int tilt = digitalRead(TILT_PIN);      // ตั้งตรง = 1 เอียง = 0 (Tinkercad)
+  Serial.print("Tilt = ");
+  Serial.println(tilt);
+  delay(500);
+}
+`,
+      text: "กด “รันต่อเนื่อง” แล้วกดสวิตช์สลับระหว่างตั้งตรงกับเอียง ตัวจำลองทำตาม Tinkercad คือตั้งตรงอ่านได้ 1 เอียงอ่านได้ 0 กด “คัดลอกโค้ด” เพื่อนำไปวางใน Tinkercad หรือ Arduino IDE" },
   ],
 });
 </script>

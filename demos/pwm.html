@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>analogWrite และ PWM: Arduino Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../engine/arduino-sim.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="../engine/arduino-core.js"></script>
+<script src="../engine/arduino-sim.js"></script>
+<script>
+ArduinoSim.mount({
+  title: "analogWrite และ PWM",
+  back: "../index.html",
+  lede: "บทที่ 5 หัวข้อ 5.1 analogWrite() รับค่า 0 ถึง 255 แล้วสร้างสัญญาณ PWM ที่ขา 9 ดิวตีไซเคิลยิ่งมาก LED ยิ่งสว่าง",
+  serial: true,
+  missions: [
+    { title: "ระดับความสว่างและดิวตีไซเคิล", speed: 8, realtime: 1, boardList: [{"type": "led", "pin": 9, "color": "yellow", "label": "LED"}], code: `// ตัวอย่างที่ 5.1 ปรับความสว่างของ LED ที่ขา 9 ด้วย analogWrite()
+const int LED_PIN = 9;                   // ขา PWM มีเครื่องหมาย ~ บนบอร์ด
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(LED_PIN, OUTPUT);
+}
+
+void loop() {
+  // เพิ่มค่าทีละ 51 ได้ 0, 51, 102, 153, 204, 255 คือ duty 0% ถึง 100% ทีละ 20%
+  for (int value = 0; value <= 255; value += 51) {
+    analogWrite(LED_PIN, value);
+    Serial.print("value = ");
+    Serial.print(value);
+    Serial.print(", duty = ");
+    Serial.print(value * 100.0 / 255.0);
+    Serial.println(" %");
+    delay(1000);
+  }
+}
+`,
+      text: "กด “รันต่อเนื่อง” ดู LED สว่างขึ้นทีละขั้นทุก 1 วินาที ป้ายท้ายบรรทัด analogWrite() บอกดิวตีไซเคิลที่ขา 9 ทุกครั้ง",
+      q: "คำถาม: ค่า 153 ให้ดิวตีไซเคิลกี่เปอร์เซ็นต์ และแรงดันเฉลี่ยที่ขา 9 เท่าใด (ใช้สมการ 5.1 และ 5.2)" },
+    { title: "ลืมแปลงช่วง (มีจุดผิด)", speed: 8, realtime: 1, editable: true, boardList: [{"type": "pot", "pin": "A0", "label": "Potentiometer", "min": 0, "max": 100, "unit": "% ของช่วงหมุน", "init": 0}, {"type": "led", "pin": 9, "color": "yellow", "label": "LED"}], code: `// ปรับความสว่างของ LED ด้วย potentiometer (มีจุดผิด)
+const int POT_PIN = A0;
+const int LED_PIN = 9;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(LED_PIN, OUTPUT);
+}
+
+void loop() {
+  int adc = analogRead(POT_PIN);                   // ได้ 0–1023
+  analogWrite(LED_PIN, adc);
+  Serial.print("adc = ");
+  Serial.println(adc);
+  delay(200);
+}
+`,
+      text: "potentiometer เริ่มที่ 0% กด “รันต่อเนื่อง” แล้วค่อย ๆ เลื่อนขึ้นจนสุด สังเกตว่า LED สว่างเต็มตั้งแต่ตำแหน่งใด",
+      q: "คำถาม: ทำไม LED สว่างเต็มตั้งแต่เลื่อนได้ราวหนึ่งในสี่ กด “แก้โค้ด” แล้วแก้ให้ความสว่างเพิ่มตลอดช่วงการหมุน" },
+  ],
+});
+</script>
+</body>
+</html>
