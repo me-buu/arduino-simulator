@@ -117,7 +117,7 @@
           part.innerHTML = `<div class="lbl"><label for="asW${i}">${esc(w.label)}</label></div><input class="as-pot" type="range" id="asW${i}" min="${rng[0]}" max="${rng[1]}" step="1"><div class="as-potval" id="asWL${i}"></div><div class="pin">${pinLbl}</div>`;
         } else if (w.type === "pot") {
           part.className = "as-part as-pot-row";
-          part.innerHTML = `<div class="lbl"><label for="asW${i}">${esc(w.label)}</label></div><input class="as-pot" type="range" id="asW${i}" min="${w.min}" max="${w.max}" step="1"><div class="as-potval" id="asWL${i}"></div><div class="pin">${pinTxt}</div>`;
+          part.innerHTML = `<div class="lbl"><label for="asW${i}">${esc(w.label)}</label></div><input class="as-pot" type="range" id="asW${i}" min="${w.min}" max="${w.max}" step="${w.step || 1}"><div class="as-potval" id="asWL${i}"></div><div class="pin">${pinTxt}</div>`;
         }
         b.appendChild(part);
         if (w.type === "slide") $("asW" + i).addEventListener("click", () => { changeInput(i, widgetState[i] ? 0 : 1); renderBoard(); });
@@ -168,7 +168,17 @@
     }
     function tmpModel(t) { const v = 0.5 + 0.01 * t; return { v, adc: Math.min(1023, Math.max(0, Math.floor(v * 1024 / 5))) }; }
     function usModel(d) { return d > 400 ? 0 : Math.round(d * 2 / 0.0343); }
-    function potAdc(w, v) { return Math.min(1023, Math.ceil((v - w.min) * 1023 / (w.max - w.min))); }
+    // curve (ถ้ามี) คือจุด [ค่าบนแถบเลื่อน, ค่า ADC] เรียงจากน้อยไปมาก ใช้ประมาณค่าแบบเส้นตรงทีละช่วง
+    // สำหรับเซนเซอร์ที่ไม่ได้ให้ค่าเต็มช่วง 0–1023 หรือไม่เป็นเส้นตรง (ตัวเลขวัดจาก Tinkercad)
+    function potAdc(w, v) {
+      if (w.curve) {
+        const c = w.curve;
+        if (v <= c[0][0]) return c[0][1];
+        for (let k = 1; k < c.length; k++) if (v <= c[k][0]) return Math.round(c[k - 1][1] + (c[k][1] - c[k - 1][1]) * (v - c[k - 1][0]) / (c[k][0] - c[k - 1][0]));
+        return c[c.length - 1][1];
+      }
+      return Math.min(1023, Math.ceil((v - w.min) * 1023 / (w.max - w.min)));
+    }
     const io = {
       digitalIn(pin, mode) {
         const i = BOARD.length ? BOARD.findIndex((w) => w.type !== "led" && pinOf(w) === pin) : -1;
